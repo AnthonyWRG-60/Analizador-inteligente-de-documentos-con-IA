@@ -1,0 +1,67 @@
+body {
+  background: #f7f7f8;
+}
+
+main {
+  max-width: 860px;
+}
+
+.card {
+  border-color: #e5e5e7;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  padding: 2.25rem 1rem;
+  text-align: center;
+  border: 2px dashed #cfcfd4;
+  border-radius: .5rem;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: #212529;
+  background: #fff;
+}
+
+.dropzone.disabled {
+  pointer-events: none;
+  opacity: .6;
+}
+
+.preview {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: .85rem;
+  color: #444;
+}
+
+.answer {
+  white-space: pre-wrap;
+}
+
+.qa-item {
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: #f3f3f5;
+}
+
+.badge-soft {
+  background: #ececef;
+  color: #212529;
+  font-weight: 500;
+}
+
+.tab-pane-x h3 {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6c757d;
+  margin-bottom: .5rem;
+}
