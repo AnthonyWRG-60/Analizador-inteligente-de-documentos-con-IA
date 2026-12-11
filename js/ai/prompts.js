@@ -21,19 +21,6 @@ export function summaryMessages(text) {
   ];
 }
 
-export function questionMessages(context, question) {
-  return [
-    { role: 'system', content: SYSTEM },
-    {
-      role: 'user',
-      content: `Fragmentos del documento:\n"""\n${context}\n"""\n\n` +
-        `Pregunta: ${question}\n\n` +
-        'Responde en 1 a 3 oraciones usando solo los fragmentos. ' +
-        `Si la respuesta no aparece en ellos, responde exactamente: "${NOT_FOUND}"` + NO_THINK,
-    },
-  ];
-}
-
 // Separa la salida del modelo en { resumen, ideas[] } aunque no siga el formato al pie de la letra.
 export function parseSummary(output) {
   const clean = output.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();

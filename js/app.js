@@ -120,9 +120,9 @@ async function onAsk(event) {
   setBusy(true);
   const answer = ui.addQuestion(els.qaList, question);
   try {
-    answer.done(await ask(state.text, question, { ...handlers, onToken: answer.write }));
+    answer.done(await ask(state.text, question, handlers));
   } catch (err) {
-    answer.done(`Error: ${err.message}`, true);
+    answer.error(`Error: ${err.message}`);
   }
   ui.hideModelProgress();
   setBusy(false);

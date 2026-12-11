@@ -111,23 +111,27 @@ export function chunk(text, maxLen = 700) {
   return chunks;
 }
 
-// Elige los fragmentos que comparten más términos con la pregunta (búsqueda simple).
-export function selectContext(text, question, maxChars = 3000) {
-  if (text.length <= maxChars) return text;
-
-  const stem = (w) => normalize(w).slice(0, 5);
+// Devuelve los `n` fragmentos que comparten más términos con la pregunta (búsqueda simple).
+export function rankChunks(text, question, n = 4) {
+  const stem = (w) => normalize(w).slice(0, 5);   // "reincide" ≈ "reincidencia"
   const terms = new Set(words(question).filter(isContent).map(stem));
-  const chunks = chunk(text).map((content, index) => {
-    const stems = new Set(words(content).map(stem));
-    return { content, index, score: [...terms].filter((t) => stems.has(t)).length };
-  });
+  return chunk(text)
+    .map((content, index) => {
+      const stems = new Set(words(content).map(stem));
+      return { content, index, score: [...terms].filter((t) => stems.has(t)).length };
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, n)
+    .map((c) => c.content);
+}
 
-  const chosen = [];
-  let size = 0;
-  for (const c of [...chunks].sort((a, b) => b.score - a.score || a.index - b.index)) {
-    if (size + c.content.length > maxChars) continue;
-    chosen.push(c);
-    size += c.content.length;
-  }
-  return chosen.sort((a, b) => a.index - b.index).map((c) => c.content).join('\n…\n');
+// Oración del fragmento que contiene la respuesta (para mostrar la fuente).
+export function sentenceWith(context, answer) {
+  const i = context.indexOf(answer);
+  if (i < 0) return answer;
+  const before = context.slice(0, i);
+  const start = Math.max(before.lastIndexOf('. '), before.lastIndexOf('? '), before.lastIndexOf('! ')) + 2;
+  const end = context.slice(i + answer.length).search(/[.!?](\s|$)/);
+  const stop = end < 0 ? context.length : i + answer.length + end + 1;
+  return context.slice(start > 1 ? start : 0, stop).replace(/^[-•\s]+/, '').trim();
 }

@@ -92,23 +92,23 @@ export function renderEntities(container, data, pending = false) {
   else if (!groups.length) container.append(el('p', 'text-secondary mb-0', 'No se identificó información relevante.'));
 }
 
-// Añade un par pregunta/respuesta; devuelve funciones para escribir la respuesta.
+// Añade un par pregunta/respuesta; devuelve funciones para completar la respuesta.
 export function addQuestion(list, question) {
   const item = el('div', 'qa-item');
-  const answer = el('div', 'answer text-secondary', 'Pensando…');
+  const answer = el('div', 'answer text-secondary', 'Buscando en el documento…');
   item.append(el('div', 'fw-medium mb-1', question), answer);
   list.append(item);
   item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-  let started = false;
   return {
-    write(text) {
-      if (!started) { answer.textContent = ''; started = true; }
-      answer.textContent = (answer.textContent + text).trimStart();
+    done({ respuesta, fuente }) {
+      answer.textContent = respuesta;
+      answer.className = 'answer';
+      if (fuente) item.append(el('div', 'small text-secondary fst-italic mt-1', `Fuente: “${fuente}”`));
     },
-    done(text, isError = false) {
-      answer.textContent = text;
-      answer.className = `answer ${isError ? 'text-danger' : ''}`;
+    error(message) {
+      answer.textContent = message;
+      answer.className = 'answer text-danger';
     },
   };
 }

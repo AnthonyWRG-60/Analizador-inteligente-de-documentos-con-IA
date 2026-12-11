@@ -101,7 +101,20 @@ async function entities(id, { text }) {
   return { personas: list(result.PER), organizaciones: list(result.ORG), lugares: list(result.LOC) };
 }
 
-const TASKS = { generate, entities };
+// Preguntas: modelo extractivo en CPU (WASM). Busca la respuesta en cada fragmento y se queda
+// con la de mayor confianza. Es rápido y no ocupa la tarjeta gráfica.
+async function answer(id, { question, contexts }) {
+  const qa = await load('qa', 'question-answering', { dtype: 'q8', device: 'wasm' }, id, 'modelo de preguntas');
+  let best = { answer: '', score: 0, context: '' };
+  for (const context of contexts) {
+    const out = await qa(question, context);
+    const result = Array.isArray(out) ? out[0] : out;
+    if (result?.answer?.trim() && result.score > best.score) best = { ...result, context };
+  }
+  return best;
+}
+
+const TASKS = { generate, entities, answer };
 
 // Las tareas se ejecutan en cola, una a la vez.
 self.onmessage = ({ data: { id, type, payload } }) => {

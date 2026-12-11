@@ -1,6 +1,6 @@
 // Interfaz con el Web Worker de IA: cada llamada devuelve una promesa.
-import { summaryMessages, questionMessages, parseSummary } from './prompts.js';
-import { selectContext } from '../analysis/local.js';
+import { summaryMessages, parseSummary, NOT_FOUND } from './prompts.js';
+import { rankChunks, sentenceWith } from '../analysis/local.js';
 import { LIMITS } from '../config.js';
 
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -40,11 +40,12 @@ export async function summarize(text, handlers) {
   return { ...parseSummary(output), truncated };
 }
 
-export function ask(text, question, handlers) {
-  return run('generate', {
-    messages: questionMessages(selectContext(text, question, LIMITS.contextChars), question),
-    maxTokens: 200,
-  }, handlers);
+// Devuelve { respuesta, fuente } — la fuente es la oración del documento donde está la respuesta.
+export async function ask(text, question, handlers) {
+  const contexts = rankChunks(text, question, LIMITS.qaChunks);
+  const best = await run('answer', { question, contexts }, handlers);
+  if (best.score < LIMITS.qaMinScore) return { respuesta: NOT_FOUND, fuente: '' };
+  return { respuesta: best.answer.trim(), fuente: sentenceWith(best.context, best.answer) };
 }
 
 export function findEntities(text, handlers) {

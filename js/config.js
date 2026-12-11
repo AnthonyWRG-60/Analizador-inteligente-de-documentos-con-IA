@@ -5,13 +5,15 @@ export const CDN = {
 };
 
 export const MODELS = {
-  llm: 'onnx-community/Qwen3-0.6B-ONNX',                // resumen e ideas, preguntas
-  ner: 'Xenova/bert-base-multilingual-cased-ner-hrl',   // personas, organizaciones y lugares
+  llm: 'onnx-community/Qwen3-0.6B-ONNX',                          // resumen e ideas principales
+  qa: 'onnx-community/xlm-roberta-base-squad2-distilled-ONNX',    // preguntas y respuestas
+  ner: 'Xenova/bert-base-multilingual-cased-ner-hrl',             // personas, organizaciones y lugares
 };
 
 export const LIMITS = {
   fileSize: 15 * 1024 * 1024,   // 15 MB
   minChars: 50,                 // texto mínimo procesable
   summaryChars: 6000,           // texto máximo enviado al modelo para resumir
-  contextChars: 3000,           // texto máximo enviado al modelo para responder
+  qaChunks: 4,                  // fragmentos del documento revisados por pregunta
+  qaMinScore: 0.1,              // confianza mínima para aceptar una respuesta
 };
